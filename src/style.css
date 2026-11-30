@@ -487,3 +487,12 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   .burst { display: none; }
 }
+
+/* Feedback tab: the PleaseNoBugs board fills the space between the header and the tab bar. */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.has-tabs .feedback-page { padding-bottom: 0; gap: 0; }
+.feedback-board {
+  display: block; width: 100%;
+  height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 168px);
+  min-height: 420px; border-radius: var(--radius); overflow: hidden;
+}

@@ -1,5 +1,6 @@
 import { commit, ctx, emit } from './app'
 import { api, ApiFailure, type OwnProfile, type SyncedState } from './lib/api'
+import { forgetAppLogin, rememberAppLogin } from './views/feedback'
 import { browserId, clearInviteCode, pendingInviteCode, sessionToken, setSessionToken } from './lib/identity'
 import { goalSavings, migrateState } from './lib/store'
 import { deviceIdentifier, hostNetwork } from './lib/wallet'
@@ -138,6 +139,8 @@ export async function signIn(): Promise<SignInResult> {
   const deviceId = await deviceIdentifier('Confirms you are one real Holdfast user, so invites are counted fairly.')
   const result = await api.login({ message, publicKey, signature, browserId: browserId(), deviceId, ref: pendingInviteCode() })
   setSessionToken(address, result.token)
+  // The feedback board reuses this signature, so nobody signs twice.
+  rememberAppLogin({ address, publicKey, signature, message })
   clearInviteCode()
   ctx.invite = null
   profileLoadedAt = Date.now()
@@ -155,6 +158,7 @@ export async function rename(name: string): Promise<void> {
 
 export function signOut(): void {
   if (ctx.address) setSessionToken(ctx.address, null)
+  if (ctx.address) forgetAppLogin(ctx.address)
   setProfile(null, 'signed_out')
 }
 

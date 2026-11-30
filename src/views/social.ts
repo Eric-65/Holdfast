@@ -5,6 +5,7 @@ import { inviteUrl, nimiqPayDeepLink, miniAppTarget } from '../lib/deeplink'
 import { timeAgo } from '../lib/format'
 import { clearInviteCode, markWelcomed, parseInviteInput, pendingInviteCode, setInviteCode } from '../lib/identity'
 import { errorMessage, isUserRejection } from '../lib/wallet'
+import { feedbackEnabled } from './feedback'
 import { $, skeleton, busy, copyText, html, openSheet, raw, toast, type Raw } from '../ui'
 import { header } from './common'
 import { statsStrip } from './saver'
@@ -345,13 +346,15 @@ export function invalidateBoard(): void {
 }
 
 /** Bottom navigation for connected wallets. */
-export function tabBar(active: 'goal' | 'board' | 'me'): Raw {
+export function tabBar(active: 'goal' | 'board' | 'me' | 'feedback'): Raw {
   const tab = (id: string, href: string, icon: string, label: string, dot = false) =>
     html`<a href="${href}" class="${id === active ? 'active' : ''}" ${id === active ? raw('aria-current="page"') : ''}>
       <span class="tab-icon" aria-hidden="true">${icon}${dot ? raw('<i class="tab-dot"></i>') : ''}</span><span>${label}</span></a>`
+  const social = ctx.apiAvailable === true
   return html`<nav class="tabbar" aria-label="Main">
     ${tab('goal', '#/', '🎯', 'Goals')}
-    ${tab('board', '#/board', '🏆', 'Leaderboard')}
-    ${tab('me', '#/me', '👤', 'Profile', ctx.profileStatus === 'signed_out')}
+    ${social ? tab('board', '#/board', '🏆', 'Leaderboard') : ''}
+    ${social ? tab('me', '#/me', '👤', 'Profile', ctx.profileStatus === 'signed_out') : ''}
+    ${feedbackEnabled() ? tab('feedback', '#/feedback', '💬', 'Feedback') : ''}
   </nav>`
 }

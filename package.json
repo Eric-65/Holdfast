@@ -14,7 +14,8 @@
   "license": "MIT",
   "dependencies": {
     "@nimiq/mini-app-sdk": "^0.2.5",
-    "@noble/hashes": "^1.8.0"
+    "@noble/hashes": "^1.8.0",
+    "pleasenobugs": "0.5.0"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

@@ -44,6 +44,7 @@ Built for the Nimiq Mini Apps Competition, Cycle III (Save category). Version 1.
 | 👤 **Profiles & invites** | Your wallet is your account. A display name, your own invite link, and a public **leaderboard** of referrals. |
 | ☁️ **Backup** | With a profile, goals come back on a new phone, and Goalkeeper links stay live. |
 | 🌗 **Light & dark** | Follows your phone; the sun/moon button switches and remembers. |
+| 💬 **Feedback** | A **Feedback** tab where users report bugs, share ideas and write reviews, on a [PleaseNoBugs](https://github.com/lennylenders/PleaseNoBugs) board that runs on the builder's own server. A Holdfast profile's sign-in signature is reused, so nobody signs twice. |
 
 **Holdfast never holds your money or keys.** Every transaction is shown and signed by you in Nimiq Pay. If Holdfast's own server is down, saving, locking and withdrawing still work.
 
@@ -117,6 +118,8 @@ On Holdfast's server (Upstash Redis), only with a profile:
 | A scrambled note of the network that opened an invite link | 30 minutes only, so the invite survives the jump into Nimiq Pay |
 | Goal backup: goals, targets, amounts, recent activity, your Nimiq Pay addresses | Restore on a new phone; live Goalkeeper pages (a friend sees one goal, never your other goals' names) |
 | Each saver's goal total confirmed on chain | The public "NIM locked" number |
+
+**Feedback** (bugs, ideas, reviews, votes) is stored on Holdfast's own PleaseNoBugs server, not Holdfast's database: each post with the wallet address that wrote it and an optional name. To post without signing again, the phone keeps a copy of your Holdfast sign-in signature and hands it to the board; signing out removes it.
 
 Without a profile: nothing about you. **Error reports** (the last 300 app errors) keep only the message, the screen, the app version and the time: never a wallet address or IP. Rate-limit counters use a hashed IP and expire within minutes.
 

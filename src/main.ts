@@ -8,6 +8,7 @@ import { connectNimiqPay, errorMessage, insideNimiqPay, isUserRejection } from '
 import { checkForUpdate, installErrorReporting } from './lib/report'
 import { html, reapplyBusy, toast } from './ui'
 import { header } from './views/common'
+import { feedbackEnabled, feedbackOnScreen, renderFeedback, syncFeedbackLogin } from './views/feedback'
 import { introClosed, showIntroOnce } from './views/intro'
 import { renderKeeper } from './views/keeper'
 import { renderStats } from './views/stats'
@@ -42,14 +43,23 @@ new MutationObserver(() => document.querySelectorAll<HTMLButtonElement>('.theme-
 
 /** Draw the current screen, then the bottom navigation for connected wallets. */
 function route(): void {
+  // The feedback board keeps its own state: background refreshes leave that page as it is,
+  // apart from the tab bar under it (Leaderboard and Profile appear once profiles answer).
+  if (feedbackOnScreen(root)) {
+    syncFeedbackLogin()
+    const bar = root.querySelector('.tabbar')
+    const fresh = tabBar('feedback').html
+    if (bar && bar.outerHTML.replace(/\s+/g, ' ') !== fresh.replace(/\s+/g, ' ')) bar.outerHTML = fresh
+    return
+  }
   const tab = renderRoute()
-  const social = !!ctx.wallet && ctx.apiAvailable === true
+  const social = !!ctx.wallet && (ctx.apiAvailable === true || feedbackEnabled())
   document.body.classList.toggle('has-tabs', social && tab !== null)
   if (social && tab) root.insertAdjacentHTML('beforeend', tabBar(tab).html)
   reapplyBusy()
 }
 
-function renderRoute(): 'goal' | 'board' | 'me' | null {
+function renderRoute(): 'goal' | 'board' | 'me' | 'feedback' | null {
   const hash = location.hash.replace(/^#/, '')
   const keep = hash.match(/^\/keep\/([A-Za-z0-9_-]+)/)
   if (keep) {
@@ -64,6 +74,8 @@ function renderRoute(): 'goal' | 'board' | 'me' | null {
   if (hash.startsWith('/board') && ctx.apiAvailable !== false) return renderBoard(root), 'board'
   if (hash.startsWith('/stats')) return renderStats(root), 'board'
   if (ctx.wallet) {
+    // Feedback (bugs, ideas, reviews) is for Holdfast's users inside Nimiq Pay.
+    if (hash === '/feedback' && feedbackEnabled()) return renderFeedback(root), 'feedback'
     if (hash.startsWith('/me') && ctx.apiAvailable !== false) return renderProfile(root), 'me'
     if (hash === '/new') return renderNewGoalScreen(root), 'goal'
     const goal = hash.match(/^\/goal\/([A-Za-z0-9]{6,32})$/)
@@ -212,7 +224,7 @@ async function boot(): Promise<void> {
 // While a goal screen is open, read the stake again every 30 seconds, so a busy network
 // recovers to live numbers on its own.
 window.setInterval(() => {
-  const onGoals = !/^#\/(me|board|keep\/)/.test(location.hash)
+  const onGoals = !/^#\/(me|board|stats|feedback|keep\/)/.test(location.hash)
   if (ctx.wallet && onGoals && document.visibilityState === 'visible' && !document.querySelector('.sheet-backdrop')) void refreshChain()
 }, 30_000)
 
